@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { TurnService } from '@arklight/nimbi-kernel';
 import { TURN_MODEL } from './detector.ts';
 import { TURN_DIR_ENV, type TurnWorkerReply, type TurnWorkerRequest } from './worker.ts';
+import { tsxExecArgv } from '@arklight/nimbi-kernel';
 
 /** End-of-turn detection in a child process (see worker.ts). start fails when the model is missing or does not load. */
 export class TurnWorker implements TurnService {
@@ -31,7 +32,7 @@ export class TurnWorker implements TurnService {
   static start(dir: string): Promise<TurnWorker> {
     if (!existsSync(join(dir, TURN_MODEL.file))) return Promise.reject(new Error(`no model: ${join(dir, TURN_MODEL.file)}`));
     const child = fork(fileURLToPath(new URL('./worker.ts', import.meta.url)), [], {
-      execArgv: ['--import', 'tsx'],
+      execArgv: tsxExecArgv(),
       env: { ...process.env, [TURN_DIR_ENV]: dir },
       serialization: 'advanced', // pass Float32Array as is
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
